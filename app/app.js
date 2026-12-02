@@ -2,19 +2,18 @@
   "use strict";
 
   var CURRENCY = "₱";
-  // URL of your Express API: set it in config.js
   var API_URL = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || "http://localhost:5000";
-  var REFRESH_MS = 30000;          // re-check stock every 30 seconds
+  var REFRESH_MS = 30000;          
   var DEFAULT_EMOJI = "🍽️";
 
-  // Filled from GET /api/menu (the Inventory page in the admin dashboard)
-  var categories = [];             // { id, name, icon }
-  var products = [];               // { id, name, description, price, stock, emoji, categoryId }
-  var menuStatus = "loading";      // loading | ready | error
+ 
+  var categories = [];             
+  var products = [];               
+  var menuStatus = "loading";      
 
   var state = {
     category: "all",
-    cart: {},                      // productId -> quantity
+    cart: {},                     
     paymentMethod: null
   };
 
@@ -45,7 +44,7 @@
     return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
 
-  // URL of a category's photo, e.g. "Soda Floats" -> images/categories/soda-floats.jpg
+
   function categoryPhotoUrl(c) {
     var slug = slugify(c.name);
     return slug ? "images/categories/" + slug + ".jpg" : "";
@@ -119,7 +118,7 @@
     return changed;
   }
 
-  // silent: no "Loading" screen. quiet: don't show the "stock changed" notice (a clearer message is already showing)
+
   function loadMenu(silent, quiet) {
     if (!silent && products.length === 0) {
       menuStatus = "loading";
@@ -296,6 +295,7 @@
   function openPayment() {
     state.paymentMethod = null;
     $("placeOrderBtn").disabled = true;
+    $("gcashBox").classList.add("hidden");
     var opts = document.querySelectorAll(".pay-option");
     for (var i = 0; i < opts.length; i++) opts[i].classList.remove("is-selected");
     $("payTotal").textContent = money(cartTotal());
@@ -369,7 +369,7 @@
     $("receiptTotal").textContent = money(order.total);
     $("receiptNote").textContent = order.paymentMethod === "CASH"
       ? "Please pay at the counter."
-      : "Please complete your e-wallet payment at the counter by scanning the QR code.";
+      : "Please show your GCash payment screen to the cashier.";
 
     state.cart = {};
     renderCartBar();
@@ -429,6 +429,7 @@
       var opts = document.querySelectorAll(".pay-option");
       for (var i = 0; i < opts.length; i++) opts[i].classList.remove("is-selected");
       btn.classList.add("is-selected");
+      $("gcashBox").classList.toggle("hidden", state.paymentMethod !== "E-WALLET");
       $("placeOrderBtn").disabled = false;
     });
 
